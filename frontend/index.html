@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BTC On-Ramp</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #222222;
+    --accent: #f7931a;
+    --accent2: #ffb347;
+    --text: #e8e8e8;
+    --muted: #555;
+    --green: #00e676;
+    --red: #ff1744;
+    --yellow: #ffd600;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(247,147,26,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(247,147,26,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #000;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .badge {
+    margin-left: auto;
+    background: rgba(247,147,26,0.1);
+    border: 1px solid rgba(247,147,26,0.3);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Form */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  .fee-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fee-row input { flex: 1; }
+
+  .fee-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .fee-hint span {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 13px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-rbf {
+    background: transparent;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    padding: 6px 14px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .btn-rbf:hover { background: rgba(255,214,0,0.1); }
+
+  /* Transaction list */
+  .tx-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .tx-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+
+  .tx-card:hover { border-color: #333; }
+
+  .tx-card.replaced { opacity: 0.5; border-style: dashed; }
+
+  .tx-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .txid {
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .txid a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .txid a:hover { text-decoration: underline; }
+
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .status-pending {
+    background: rgba(255,214,0,0.1);
+    color: var(--yellow);
+    border: 1px solid rgba(255,214,0,0.3);
+  }
+
+  .status-confirmed {
+    background: rgba(0,230,118,0.1);
+    color: var(--green);
+    border: 1px solid rgba(0,230,118,0.3);
+  }
+
+  .status-replaced {
+    background: rgba(255,23,68,0.1);
+    color: var(--red);
+    border: 1px solid rgba(255,23,68,0.3);
+  }
+
+  .tx-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+
+  .meta-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .meta-value { font-size: 13px; }
+
+  .tx-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .rbf-chain {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .rbf-chain .arrow { color: var(--accent); }
+
+  /* RBF Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+
+  .btn-cancel:hover { border-color: #444; color: var(--text); }
+
+  .btn-confirm {
+    flex: 2;
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn-confirm:hover { opacity: 0.9; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    z-index: 200;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 360px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Loader */
+  .loader {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">₿</div>
+    <h1>BTC <span>On-Ramp</span></h1>
+    <div class="badge">TESTNET</div>
+  </header>
+
+  <!-- Форма отправки -->
+  <div class="panel">
+    <div class="panel-title">Отправить транзакцию</div>
+
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Адрес получателя (tb1...)</label>
+        <input type="text" id="recipient" placeholder="tb1q..."/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Сумма (сатоши)</label>
+        <input type="number" id="amount" placeholder="10000"/>
+      </div>
+      <div class="form-group">
+        <label>Комиссия (sat/vB)</label>
+        <div class="fee-row">
+          <input type="number" id="fee_rate" placeholder="авто"/>
+        </div>
+        <div class="fee-hint">
+          Рекомендуется: <span id="rec-fee" onclick="useRecommendedFee()">загрузка...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Приватный ключ WIF (из Electrum)</label>
+        <input type="password" id="wif" placeholder="cW... или KW..."/>
+        <div class="fee-hint">Tools → Private Keys → Export в Electrum</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="send-btn" onclick="sendTransaction()">
+      Отправить транзакцию
+    </button>
+  </div>
+
+  <!-- Список транзакций -->
+  <div class="panel">
+    <div class="panel-title">История транзакций</div>
+    <div class="tx-list" id="tx-list">
+      <div class="empty">Транзакций пока нет</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RBF Modal -->
+<div class="modal-overlay hidden" id="rbf-modal">
+  <div class="modal">
+    <h2>⚡ Увеличить комиссию (RBF)</h2>
+    <p>
+      Текущая комиссия: <strong id="modal-old-fee"></strong> sat/vB<br/>
+      Транзакция заменится новой с более высокой комиссией.
+      Старый TXID станет недействительным.
+    </p>
+
+    <div class="form-group">
+      <label>Новая комиссия (sat/vB)</label>
+      <input type="number" id="new-fee-rate" placeholder="например 20"/>
+    </div>
+
+    <div class="form-group" style="margin-top:12px">
+      <label>Приватный ключ WIF</label>
+      <input type="password" id="rbf-wif" placeholder="cW..."/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-confirm" onclick="submitRBF()">Заменить транзакцию</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let currentRBFtxid = null;
+
+// ─── Toast ───────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+// ─── Загрузить рекомендуемую комиссию ────────────────────
+async function loadRecommendedFee() {
+  try {
+    const r = await fetch(`${API}/fee`);
+    const d = await r.json();
+    document.getElementById('rec-fee').textContent = `${d.fee_rate} sat/vB`;
+  } catch {
+    document.getElementById('rec-fee').textContent = 'недоступно';
+  }
+}
+
+function useRecommendedFee() {
+  const text = document.getElementById('rec-fee').textContent;
+  const val = parseInt(text);
+  if (!isNaN(val)) document.getElementById('fee_rate').value = val;
+}
+
+// ─── Отправить транзакцию ─────────────────────────────────
+async function sendTransaction() {
+  const recipient = document.getElementById('recipient').value.trim();
+  const amount    = parseInt(document.getElementById('amount').value);
+  const fee_rate  = parseInt(document.getElementById('fee_rate').value) || null;
+  const wif       = document.getElementById('wif').value.trim();
+
+  if (!recipient || !amount || !wif) {
+    showToast('Заполни все поля', 'error'); return;
+  }
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>Отправка...';
+
+  try {
+    const r = await fetch(`${API}/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipient, amount, fee_rate, wif })
+    });
+
+    if (!r.ok) {
+      const err = await r.json();
+      throw new Error(err.detail || 'Ошибка');
+    }
+
+    showToast('Транзакция отправлена!', 'success');
+    document.getElementById('recipient').value = '';
+    document.getElementById('amount').value = '';
+    document.getElementById('wif').value = '';
+    await loadTransactions();
+
+  } catch (e) {
+    showToast(`Ошибка: ${e.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Отправить транзакцию';
+  }
+}
+
+// ─── Загрузить транзакции ─────────────────────────────────
+async function loadTransactions() {
+  try {
+    const r = await fetch(`${API}/transactions`);
+    const txs = await r.json();
+    renderTransactions(txs);
+  } catch {
+    // бэкенд недоступен
+  }
+}
+
+function renderTransactions(txs) {
+  const list = document.getElementById('tx-list');
+
+  if (!txs.length) {
+    list.innerHTML = '<div class="empty">Транзакций пока нет</div>';
+    return;
+  }
+
+  // Сортируем: новые сверху
+  txs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  list.innerHTML = txs.map(tx => {
+    const short = `${tx.txid.slice(0,8)}...${tx.txid.slice(-8)}`;
+    const date  = new Date(tx.timestamp).toLocaleString('ru');
+    const statusClass = `status-${tx.status}`;
+    const statusText = {
+      pending: 'Ожидание',
+      confirmed: 'Подтверждено',
+      replaced: 'Заменено'
+    }[tx.status] || tx.status;
+
+    const rbfBtn = tx.status === 'pending'
+      ? `<button class="btn btn-rbf" onclick="openRBF('${tx.txid}', ${tx.fee_rate})">⚡ Increase Fee (RBF)</button>`
+      : '';
+
+    const chain = tx.replaces
+      ? `<div class="rbf-chain">TX (current) <span class="arrow">└──</span> заменила ${tx.replaces.slice(0,8)}...</div>`
+      : tx.replaced_by
+      ? `<div class="rbf-chain">Заменена <span class="arrow">→</span> ${tx.replaced_by.slice(0,8)}...</div>`
+      : '';
+
+    return `
+      <div class="tx-card ${tx.status === 'replaced' ? 'replaced' : ''}">
+        <div class="tx-header">
+          <div class="txid">
+            <a href="https://mempool.space/testnet4/tx/${tx.txid}" target="_blank">${short}</a>
+          </div>
+          <div class="status-badge ${statusClass}">${statusText}</div>
+        </div>
+        <div class="tx-meta">
+          <div class="meta-item">
+            <div class="meta-label">Время</div>
+            <div class="meta-value">${date}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Комиссия</div>
+            <div class="meta-value">${tx.fee_rate} sat/vB</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Размер</div>
+            <div class="meta-value">${tx.size} байт</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Подтверждений</div>
+            <div class="meta-value">${tx.confirmations}</div>
+          </div>
+        </div>
+        <div class="tx-footer">
+          ${chain}
+          ${rbfBtn}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── RBF Modal ────────────────────────────────────────────
+function openRBF(txid, currentFee) {
+  currentRBFtxid = txid;
+  document.getElementById('modal-old-fee').textContent = currentFee;
+  document.getElementById('new-fee-rate').value = '';
+  document.getElementById('rbf-wif').value = '';
+  document.getElementById('rbf-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('rbf-modal').classList.add('hidden');
+  currentRBFtxid = null;
+}
+
+async function submitRBF() {
+  const new_fee_rate = parseInt(document.getElementById('new-fee-rate').value);
+  const wif          = document.getElementById('rbf-wif').value.trim();
+
+  if (!new_fee_rate || !wif) {
+    showToast('Заполни все поля', 'error'); return;
+  }
+
+  try {
+    const r = await fetch(`${API}/rbf`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ txid: currentRBFtxid, new_fee_rate, wif })
+    });
+
+    if (!r.ok) {
+      const err = await r.json();
+      throw new Error(err.detail || 'Ошибка RBF');
+    }
+
+    const data = await r.json();
+    showToast(`RBF успешен! Новый TXID: ${data.new_txid.slice(0,12)}...`, 'success');
+    closeModal();
+    await loadTransactions();
+
+  } catch (e) {
+    showToast(`Ошибка: ${e.message}`, 'error');
+  }
+}
+
+// ─── Закрыть модал по клику вне ──────────────────────────
+document.getElementById('rbf-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ─── Авто-обновление каждые 30 сек ───────────────────────
+loadRecommendedFee();
+loadTransactions();
+setInterval(loadTransactions, 30000);
+</script>
+</body>
+</html>
